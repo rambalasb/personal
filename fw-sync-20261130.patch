@@ -1,0 +1,544 @@
+diff --git a/config/ip-groups/esm.yaml b/config/ip-groups/esm.yaml
+index 29902d9..55e81c4 100644
+--- a/config/ip-groups/esm.yaml
++++ b/config/ip-groups/esm.yaml
+@@ -10,5 +10,9 @@ ipgrp-vm-app-esm-test:
+   ip_addresses: ["10.195.74.71"]
+ ipgrp-vm-db-esm-test:
+   ip_addresses: ["10.195.74.87"]
++ipgrp-vnet-esm-prod-canadacentral-001:
++  ip_addresses: ["10.195.21.0/26"]
+ ipgrp-vnet-esm-test-canadacentral-001:
+   ip_addresses: ["10.195.74.64/26"]
++snet-app-esm-prod-canadacentral-001:
++  ip_addresses: ["10.195.21.0/28"]
+diff --git a/config/ip-groups/mft.yaml b/config/ip-groups/mft.yaml
+index 11e595b..1e49114 100644
+--- a/config/ip-groups/mft.yaml
++++ b/config/ip-groups/mft.yaml
+@@ -1,3 +1,7 @@
++ipgrp-lb-mft-prod-gateway-canadacentral:
++  ip_addresses: ["10.195.73.36"]
++ipgrp-lb-mft-qas-node-canadacentral:
++  ip_addresses: ["10.195.73.36"]
+ ipgrp-vm-mft-qas-gateway-canadacentral:
+   ip_addresses: ["10.195.116.101", "10.195.116.102"]
+ ipgrp-vm-mft-qat-node-canadacentral:
+diff --git a/config/ip-groups/onprem.yaml b/config/ip-groups/onprem.yaml
+index ccd711a..581b18c 100644
+--- a/config/ip-groups/onprem.yaml
++++ b/config/ip-groups/onprem.yaml
+@@ -14,6 +14,18 @@ ipgrp-app-openai-nonprod-canadacentral-001:
+   ip_addresses: ["10.195.28.9"]
+ ipgrp-app-openai-prod-canadacentral-001:
+   ip_addresses: ["10.195.12.9"]
++ipgrp-bch-esb-to-prod-aem:
++  ip_addresses:
++    - "10.242.240.54"
++    - "10.242.240.48"
++    - "10.242.240.49"
++    - "10.242.240.5"
++    - "10.242.240.6"
++    - "172.26.104.79"
++    - "10.242.124.213"
++    - "10.242.124.214"
++ipgrp-bch-esbprdora:
++  ip_addresses: ["10.242.93.68", "10.242.93.69", "10.242.93.58"]
+ ipgrp-bchsiops-jumphost:
+   ip_addresses: ["10.242.30.30", "172.25.81.3"]
+ ipgrp-bchydrofinops-vnet-canadacentral:
+diff --git a/config/ip-groups/wrap.yaml b/config/ip-groups/wrap.yaml
+index 767d78c..327fc8e 100644
+--- a/config/ip-groups/wrap.yaml
++++ b/config/ip-groups/wrap.yaml
+@@ -1,5 +1,7 @@
+ ipgrp-pep-func-wrap-prod-cc:
+   ip_addresses: ["10.195.21.166"]
++ipgrp-sites-pep-func-wrap-test:
++  ip_addresses: ["10.195.68.42"]
+ ipgrp-vnet-wrap-prod-canadacentral-001:
+   ip_addresses: ["10.195.21.128/26"]
+ ipgrp-vnet-wrap-test-canadacentral-001:
+diff --git a/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1050-rc-allow-vnet-safehub-dev-canadacentral-in.yaml b/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1050-rc-allow-vnet-safehub-dev-canadacentral-in.yaml
+index 99c97ca..fcb1d8c 100644
+--- a/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1050-rc-allow-vnet-safehub-dev-canadacentral-in.yaml
++++ b/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1050-rc-allow-vnet-safehub-dev-canadacentral-in.yaml
+@@ -8,3 +8,8 @@ rules:
+     source_addresses: ["10.195.126.20"]
+     destination_addresses: ["10.195.112.8"]
+     destination_ports: ["55443"]
++  - name: "r-allow-vnet-safehub-poc-to-bch-sharepoint"
++    protocols: ["TCP"]
++    source_addresses: ["10.195.126.208/28", "10.195.126.192/28"]
++    destination_fqdns: ["bchydro.sharepoint.com"]
++    destination_ports: ["443"]
+diff --git a/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1140-rc-allow-vnet-mft-qas-canadacentral-in.yaml b/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1140-rc-allow-vnet-mft-qas-canadacentral-in.yaml
+index 748c770..74d0cfd 100644
+--- a/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1140-rc-allow-vnet-mft-qas-canadacentral-in.yaml
++++ b/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1140-rc-allow-vnet-mft-qas-canadacentral-in.yaml
+@@ -7,6 +7,8 @@ rules:
+     protocols: ["TCP"]
+     source_ip_groups: ["ipgrp-vm-mft-qas-gateway-canadacentral"]
+     destination_addresses:
++      - "156.11.17.10"
++      - "10.242.74.17"
+       - "20.104.99.12"
+       - "142.245.72.28"
+       - "204.90.130.72"
+@@ -45,7 +47,12 @@ rules:
+   - name: "r-allow-mft-qas-gateway-to-sftp-04"
+     protocols: ["TCP"]
+     source_ip_groups: ["ipgrp-vm-mft-qas-gateway-canadacentral"]
+-    destination_addresses: ["159.208.39.17", "54.91.141.3"]
++    destination_addresses:
++      - "54.90.18.137"
++      - "52.70.85.189"
++      - "54.81.7.198"
++      - "159.208.39.17"
++      - "54.91.141.3"
+     destination_ports: ["10022"]
+   - name: "r-allow-mft-qas-gateway-to-sftp-05"
+     protocols: ["TCP"]
+@@ -97,3 +104,13 @@ rules:
+     source_addresses: ["10.195.116.85", "10.195.116.86"]
+     destination_addresses: ["10.242.124.9", "142.52.192.220", "10.242.74.38", "10.242.83.3"]
+     destination_ports: ["22"]
++  - name: "r-allow-mft-qat-node-to-az-archive"
++    protocols: ["TCP"]
++    source_ip_groups: ["ipgrp-vm-mft-qat-node-canadacentral"]
++    destination_ip_groups: ["ipgrp-lb-mft-prod-gateway-canadacentral", "ipgrp-vm-mft-prod-node-canadacentral"]
++    destination_ports: ["8001"]
++  - name: "r-allow-mft-qas-gateway-to-sftp-06"
++    protocols: ["TCP"]
++    source_ip_groups: ["ipgrp-vm-mft-qas-gateway-canadacentral"]
++    destination_addresses: ["142.245.8.18", "142.245.46.18"]
++    destination_ports: ["41022"]
+diff --git a/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1180-rc-allow-snet-sql-pea-prod-canadacentral-001.yaml b/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1180-rc-allow-snet-sql-pea-prod-canadacentral-001.yaml
+index 85716a6..e5c4975 100644
+--- a/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1180-rc-allow-snet-sql-pea-prod-canadacentral-001.yaml
++++ b/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1180-rc-allow-snet-sql-pea-prod-canadacentral-001.yaml
+@@ -18,3 +18,8 @@ rules:
+     source_ip_groups: ["ipgrp-snet-sql-pea-prod-canadacentral-001"]
+     destination_ip_groups: ["ipgrp-kv-pea-prod-cc001-pe", "ipgrp-appcs-pea-prod"]
+     destination_ports: ["443"]
++  - name: "r-allow-snet-sql-pea-prod-kdcbchsqlp01"
++    protocols: ["TCP"]
++    source_ip_groups: ["ipgrp-snet-sql-pea-prod-canadacentral-001"]
++    destination_ip_groups: ["ipgrp-pep-kdcbchsqlp01", "ipgrp-pep-kdcbchpsdbp02"]
++    destination_ports: ["135", "49152-65535"]
+diff --git a/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1230-rc-allow-vnet-mft-dev-canadacentral-in.yaml b/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1230-rc-allow-vnet-mft-dev-canadacentral-in.yaml
+index 8125f10..70be6fb 100644
+--- a/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1230-rc-allow-vnet-mft-dev-canadacentral-in.yaml
++++ b/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1230-rc-allow-vnet-mft-dev-canadacentral-in.yaml
+@@ -32,7 +32,15 @@ rules:
+   - name: "r-allow-mft-dev-gateway-to-sftp-02"
+     protocols: ["TCP"]
+     source_addresses: ["10.195.126.4"]
+-    destination_addresses: ["209.121.117.60", "142.179.106.119"]
++    destination_addresses:
++      - "40.177.26.229"
++      - "40.177.71.12"
++      - "40.177.156.89"
++      - "99.79.158.168"
++      - "3.98.44.143"
++      - "15.156.185.237"
++      - "209.121.117.60"
++      - "142.179.106.119"
+     destination_ports: ["2222"]
+   - name: "r-allow-mft-dev-gateway-to-sftp-03"
+     protocols: ["TCP"]
+@@ -45,6 +53,13 @@ rules:
+       - "99.79.158.168"
+       - "3.98.44.143"
+       - "15.156.185.237"
++      - "192.26.212.108"
++      - "40.177.26.229"
++      - "40.177.71.12"
++      - "40.177.156.89"
++      - "99.79.158.168"
++      - "3.98.44.143"
++      - "15.156.185.237"
+     destination_ports: ["10022"]
+   - name: "r-allow-mft-dev-gateway-to-sftp-04"
+     protocols: ["TCP"]
+@@ -96,3 +111,13 @@ rules:
+     source_addresses: ["10.195.126.20", "10.195.126.4"]
+     destination_addresses: ["15.156.164.45", "3.96.232.25", "3.97.194.135"]
+     destination_ports: ["9997", "443"]
++  - name: "r-allow-mft-dev-node-to-az-archive"
++    protocols: ["TCP"]
++    source_addresses: ["10.195.126.20"]
++    destination_ip_groups: ["ipgrp-lb-mft-qas-node-canadacentral", "ipgrp-vm-mft-qat-node-canadacentral"]
++    destination_ports: ["8001"]
++  - name: "r-allow-mft-dev-gateway-to-sftp-07"
++    protocols: ["TCP"]
++    source_addresses: ["10.195.126.4"]
++    destination_addresses: ["142.245.8.18", "142.245.46.18"]
++    destination_ports: ["41022"]
+diff --git a/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1240-rc-allow-vnet-mft-prod-canadacentral-001.yaml b/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1240-rc-allow-vnet-mft-prod-canadacentral-001.yaml
+index 3e6fe92..36a3425 100644
+--- a/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1240-rc-allow-vnet-mft-prod-canadacentral-001.yaml
++++ b/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1240-rc-allow-vnet-mft-prod-canadacentral-001.yaml
+@@ -52,7 +52,15 @@ rules:
+   - name: "r-allow-mft-prod-gateway-to-sftp-04"
+     protocols: ["TCP"]
+     source_ip_groups: ["ipgrp-vm-mft-prod-gateway-canadacentral"]
+-    destination_addresses: ["159.208.32.127", "54.91.141.3"]
++    destination_addresses:
++      - "54.90.18.137"
++      - "52.70.85.189"
++      - "54.81.7.198"
++      - "54.90.18.137"
++      - "52.70.85.189"
++      - "54.81.7.198"
++      - "159.208.32.127"
++      - "54.91.141.3"
+     destination_ports: ["10022"]
+   - name: "r-allow-mft-prod-gateway-to-sftp-05"
+     protocols: ["TCP"]
+@@ -69,3 +77,58 @@ rules:
+       - "10.242.217.14"
+       - "10.242.217.32"
+     destination_ports: ["22"]
++  - name: "r-allow-mft-prod-node-to-adroot-ad"
++    protocols: ["TCP"]
++    source_ip_groups: ["ipgrp-vm-mft-prod-node-canadacentral"]
++    destination_ip_groups: ["ipgrp-bchydro-adroot-ad-servers"]
++    destination_ports: ["636"]
++  - name: "r-allow-mft-prod-node-to-splunkcloud01"
++    protocols: ["TCP"]
++    source_ip_groups: ["ipgrp-vm-mft-prod-node-canadacentral"]
++    destination_addresses: ["15.156.164.45", "3.96.232.25", "3.97.194.135"]
++    destination_ports: ["443", "9997"]
++  - name: "r-allow-mft-prod-node-to-splunkcloud02"
++    protocols: ["TCP"]
++    source_ip_groups: ["ipgrp-vm-mft-prod-node-canadacentral"]
++    destination_fqdns: ["http-inputs-bchpa.splunkcloud.com"]
++    destination_ports: ["443", "9997"]
++  - name: "r-allow-mft-prod-node-to-goanywhere"
++    protocols: ["TCP"]
++    source_ip_groups: ["ipgrp-vm-mft-prod-node-canadacentral", "ipgrp-vm-mft-prod-gateway-canadacentral"]
++    destination_fqdns: ["my.goanywhere.com", "www.goanywhere.com"]
++    destination_ports: ["443"]
++  - name: "r-allow-mft-prod-node-to-bchgatev"
++    protocols: ["TCP"]
++    source_ip_groups: ["ipgrp-vm-mft-prod-node-canadacentral"]
++    destination_ip_groups: ["ipgrp-bchgatev"]
++    destination_ports: ["25"]
++  - name: "r-allow-mft-prod-node-to-stmft"
++    protocols: ["TCP"]
++    source_ip_groups: ["ipgrp-vm-mft-prod-node-canadacentral", "ipgrp-vm-mft-prod-gateway-canadacentral"]
++    destination_addresses: ["10.195.73.9", "10.195.116.73", "10.195.126.37"]
++    destination_ports: ["445"]
++  - name: "r-allow-mft-prod-node-to-keyvault"
++    protocols: ["TCP"]
++    source_ip_groups: ["ipgrp-vm-mft-prod-node-canadacentral"]
++    destination_addresses: ["10.195.73.8", "20.209.71.97", "20.209.71.225", "20.209.71.129"]
++    destination_ports: ["443"]
++  - name: "r-allow-mft-prod-node-to-kdcedirprd"
++    protocols: ["TCP"]
++    source_ip_groups: ["ipgrp-vm-mft-prod-node-canadacentral"]
++    destination_addresses: ["10.242.12.4"]
++    destination_ports: ["636"]
++  - name: "r-allow-mft-prod-node-to-prod-aem-01"
++    protocols: ["TCP"]
++    source_ip_groups: ["ipgrp-vm-mft-prod-node-canadacentral"]
++    destination_ip_groups: ["ipgrp-vnet-solace-prod-canadacentral"]
++    destination_ports:
++      - "55443"
++      - "9443"
++      - "8883"
++      - "5671"
++      - "443"
++  - name: "r-allow-mft-prod-gateway-to-sftp-06"
++    protocols: ["TCP"]
++    source_ip_groups: ["ipgrp-vm-mft-prod-gateway-canadacentral"]
++    destination_addresses: ["142.245.8.18", "142.245.46.18"]
++    destination_ports: ["41022"]
+diff --git a/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1330-rc-allow-vnet-runners-connectivity-canadacentral-001-outbound.yaml b/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1330-rc-allow-vnet-runners-connectivity-canadacentral-001-outbound.yaml
+index 4f74dad..54f7eb3 100644
+--- a/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1330-rc-allow-vnet-runners-connectivity-canadacentral-001-outbound.yaml
++++ b/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1330-rc-allow-vnet-runners-connectivity-canadacentral-001-outbound.yaml
+@@ -136,3 +136,18 @@ rules:
+     source_addresses: ["10.195.115.0/27"]
+     destination_ip_groups: ["ipgrp-snet-app-mcm-prod-canadacentral-001", "ipgrp-mcm-prod-endpoints"]
+     destination_ports: ["443"]
++  - name: "r-allow-snet-runners-prod-canadacentral-to-vmshipdprodcc001"
++    protocols: ["TCP"]
++    source_ip_groups: ["ipgrp-vnet-githubrunner-prod-canadacentral"]
++    destination_addresses: ["10.195.22.133"]
++    destination_ports: ["8172"]
++  - name: "r-allow-snet-runners-prod-canadacentral-to-esm-prod-app"
++    protocols: ["TCP"]
++    source_ip_groups: ["ipgrp-vnet-githubrunner-prod-canadacentral"]
++    destination_addresses: ["10.195.21.6"]
++    destination_ports: ["8172", "443"]
++  - name: "r-allow-snet-runners-prod-canadacentral-to-esm-prod-blob-storage"
++    protocols: ["TCP"]
++    source_ip_groups: ["ipgrp-vnet-githubrunner-prod-canadacentral"]
++    destination_addresses: ["10.195.21.40"]
++    destination_ports: ["443"]
+diff --git a/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1410-rc-allow-vnet-runners-connectivity-canadacentral-001-in.yaml b/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1410-rc-allow-vnet-runners-connectivity-canadacentral-001-in.yaml
+index 19ae1ce..af4ae5d 100644
+--- a/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1410-rc-allow-vnet-runners-connectivity-canadacentral-001-in.yaml
++++ b/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1410-rc-allow-vnet-runners-connectivity-canadacentral-001-in.yaml
+@@ -243,3 +243,8 @@ rules:
+     source_addresses: ["10.195.114.0/27"]
+     destination_ip_groups: ["ipgrp-esk-uat-endpoints"]
+     destination_ports: ["443"]
++  - name: "r-allow-githubrunner-to-stdthreeprodcc001"
++    protocols: ["TCP"]
++    source_ip_groups: ["ipgrp-vnet-githubrunner-prod-canadacentral"]
++    destination_addresses: ["10.195.20.104"]
++    destination_ports: ["443", "2049"]
+diff --git a/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1430-rc-deny-vnet-esm-prod-canadacentral-001.yaml b/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1430-rc-deny-vnet-esm-prod-canadacentral-001.yaml
+new file mode 100644
+index 0000000..9c96145
+--- /dev/null
++++ b/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1430-rc-deny-vnet-esm-prod-canadacentral-001.yaml
+@@ -0,0 +1,10 @@
++name: "rc-deny-vnet-esm-prod-canadacentral-001"
++priority: 8700
++action: "Allow"
++type: "network"
++rules:
++  - name: "r-deny-vnet-esm-prod-canadacentral-001"
++    protocols: ["Any"]
++    source_ip_groups: ["ipgrp-vnet-esm-prod-canadacentral-001"]
++    destination_addresses: ["*"]
++    destination_ports: ["*"]
+diff --git a/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1440-rc-allow-vnet-esm-prod-canadacentral-001.yaml b/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1440-rc-allow-vnet-esm-prod-canadacentral-001.yaml
+new file mode 100644
+index 0000000..f366c5a
+--- /dev/null
++++ b/config/rule-collection-groups/azfwpol-connectivity-001/rcg-1000-spoke-specific-canada-central/1440-rc-allow-vnet-esm-prod-canadacentral-001.yaml
+@@ -0,0 +1,80 @@
++name: "rc-allow-vnet-esm-prod-canadacentral-001"
++priority: 8680
++action: "Allow"
++type: "network"
++rules:
++  - name: "r-allow-snet-esm-prod-canadacentral-to-on-prem-dcs"
++    protocols: ["TCP"]
++    source_ip_groups: ["snet-app-esm-prod-canadacentral-001"]
++    destination_addresses:
++      - "10.242.74.145"
++      - "10.242.74.146"
++      - "172.25.6.16"
++      - "172.25.6.100"
++      - "10.195.100.5"
++      - "10.71.196.12"
++      - "10.71.196.13"
++      - "172.18.253.226"
++      - "10.242.74.149"
++      - "10.242.74.147"
++      - "10.242.74.148"
++      - "10.65.64.1"
++      - "10.65.64.2"
++      - "172.26.111.1"
++      - "172.26.101.48"
++      - "172.25.6.17"
++      - "10.5.22.7"
++      - "10.5.24.7"
++      - "172.30.111.1"
++      - "172.25.6.101"
++      - "10.195.100.6"
++      - "10.195.100.7"
++    destination_ports:
++      - "135"
++      - "3268"
++      - "3269"
++      - "445"
++      - "464"
++      - "49152-65535"
++      - "88"
++      - "53"
++      - "389"
++      - "636"
++  - name: "r-allow-snet-esm-prod-canadacentral-to-on-prem-dcs2"
++    protocols: ["UDP"]
++    source_ip_groups: ["snet-app-esm-prod-canadacentral-001"]
++    destination_addresses:
++      - "10.242.74.145"
++      - "10.242.74.146"
++      - "172.25.6.16"
++      - "172.25.6.100"
++      - "10.195.100.5"
++      - "10.71.196.12"
++      - "10.71.196.13"
++      - "172.18.253.226"
++      - "10.242.74.149"
++      - "10.242.74.147"
++      - "10.242.74.148"
++      - "10.65.64.1"
++      - "10.65.64.2"
++      - "172.26.111.1"
++      - "172.26.101.48"
++      - "172.25.6.17"
++      - "10.5.22.7"
++      - "10.5.24.7"
++      - "172.30.111.1"
++      - "172.25.6.101"
++      - "10.195.100.6"
++      - "10.195.100.7"
++    destination_ports:
++      - "135"
++      - "389"
++      - "53"
++      - "88"
++      - "464"
++      - "123"
++  - name: "r-allow-esm-app-prod-canadacentral-to-on-prem-monitoring"
++    protocols: ["TCP"]
++    source_addresses: ["10.195.21.22"]
++    destination_addresses: ["10.242.83.115"]
++    destination_ports: ["22", "25", "4903"]
+diff --git a/config/rule-collection-groups/azfwpol-connectivity-001/rcg-40000-onprem-to-spokes/0020-rc-allow-net-onprem-to-central.yaml b/config/rule-collection-groups/azfwpol-connectivity-001/rcg-40000-onprem-to-spokes/0020-rc-allow-net-onprem-to-central.yaml
+index 4a10264..c552347 100644
+--- a/config/rule-collection-groups/azfwpol-connectivity-001/rcg-40000-onprem-to-spokes/0020-rc-allow-net-onprem-to-central.yaml
++++ b/config/rule-collection-groups/azfwpol-connectivity-001/rcg-40000-onprem-to-spokes/0020-rc-allow-net-onprem-to-central.yaml
+@@ -1350,3 +1350,108 @@ rules:
+     source_ip_groups: ["ipgrp-onprem-subnets"]
+     destination_ip_groups: ["ipgrp-esk-uat-endpoints"]
+     destination_ports: ["443"]
++  - name: "r-allow-citrix-vda-to-key-vault"
++    protocols: ["TCP"]
++    source_ip_groups: ["ipgrp-pep-kdcazdevjumpp1"]
++    destination_addresses: ["10.195.130.5"]
++    destination_ports: ["443"]
++  - name: "r-allow-on-prem-to-Safehub-POC"
++    protocols: ["TCP"]
++    source_ip_groups: ["ipgrp-bch-dev-vms"]
++    destination_addresses: ["10.195.126.133/32"]
++    destination_ports: ["443", "5671"]
++  - name: "r-allow-prod-db-to-az-pea"
++    protocols: ["TCP"]
++    source_ip_groups: ["ipgrp-pep-kdcbchsqlp01", "ipgrp-pep-kdcbchpsdbp02"]
++    destination_ip_groups: ["ipgrp-snet-sql-pea-prod-canadacentral-001"]
++    destination_ports: ["135", "49152-65535"]
++  - name: "r-allow-kdcbchclzjump01-to-dthree-prod"
++    protocols: ["TCP"]
++    source_addresses: ["10.242.112.4"]
++    destination_addresses: ["10.195.115.9"]
++    destination_ports: ["22"]
++  - name: "r-allow-jumpservers-to-sites-pep-func-wrap-443"
++    protocols: ["TCP"]
++    source_addresses: ["10.242.112.1", "10.242.112.2", "10.242.112.11"]
++    destination_ip_groups: ["ipgrp-sites-pep-func-wrap-test"]
++    destination_ports: ["443"]
++  - name: "r-allow-onprem-citrixvda-to-az-kvdmzcac001 via Private Endpoint-https"
++    protocols: ["TCP"]
++    source_addresses: ["10.242.92.0/24"]
++    destination_addresses: ["10.195.130.5"]
++    destination_ports: ["443"]
++  - name: "r-allow-esb-to-mft-prod-node"
++    protocols: ["TCP"]
++    source_ip_groups: ["ipgrp-bch-esbprdora", "ipgrp-onprem-subnets"]
++    destination_ip_groups: ["ipgrp-lb-mft-prod-gateway-canadacentral", "ipgrp-vm-mft-prod-node-canadacentral"]
++    destination_ports: ["443", "8001"]
++  - name: "r-allow-kdcbchesbmft-to-mft-prod-node"
++    protocols: ["TCP"]
++    source_ip_groups: ["ipgrp-kdcbchesbmft-servers"]
++    destination_ip_groups: ["ipgrp-lb-mft-prod-gateway-canadacentral", "ipgrp-vm-mft-prod-node-canadacentral"]
++    destination_ports: ["8009", "8001", "443"]
++  - name: "r-allow-kdcbchesbmft-to-sql-mft-prod"
++    protocols: ["TCP"]
++    source_ip_groups: ["ipgrp-kdcbchesbmft-servers"]
++    destination_addresses: ["10.195.72.8", "10.195.73.7"]
++    destination_ports: ["1433"]
++  - name: "r-allow-jumpservers-to-esk-prod-1433"
++    protocols: ["TCP"]
++    source_addresses: ["10.242.112.6", "10.242.112.13"]
++    destination_addresses: ["10.195.75.41"]
++    destination_ports: ["1433"]
++  - name: "r-allow-onprem-to-ampl-test-https"
++    protocols: ["TCP"]
++    source_ip_groups: ["ipgrp-onprem-subnets"]
++    destination_ip_groups: ["ipgrp-pep-blob-ampl-test"]
++    destination_ports: ["443"]
++  - name: "r-allow-esb-to-prod-aem-01"
++    protocols: ["TCP"]
++    source_ip_groups: ["ipgrp-bch-esb-to-prod-aem"]
++    destination_ip_groups: ["ipgrp-vnet-solace-prod-canadacentral"]
++    destination_ports:
++      - "55443"
++      - "9443"
++      - "8883"
++      - "5671"
++      - "443"
++  - name: "r-allow-bch-onprem-monitoring-server-to-esm-prod-app-vm"
++    protocols: ["TCP"]
++    source_addresses: ["10.242.83.115"]
++    destination_addresses: ["10.195.21.22"]
++    destination_ports: ["22", "1521", "3872"]
++  - name: "r-allow-bch-onprem-automation-server-to-esm-prod-app-vm"
++    protocols: ["TCP"]
++    source_addresses: ["10.242.95.60", "10.242.95.168", "10.242.216.80", "10.242.216.40"]
++    destination_addresses: ["10.195.21.22"]
++    destination_ports: ["1521"]
++  - name: "r-allow-bch-onprem-clz-jump-srvrs-to-esm-prod-storage&keyvalult-vm"
++    protocols: ["TCP"]
++    source_addresses: ["10.242.112.12", "10.242.112.1", "10.242.112.2"]
++    destination_addresses: ["10.195.21.38", "10.195.21.39", "10.195.21.40"]
++    destination_ports: ["443"]
++  - name: "r-allow-bch-onprem-clz-jump-srvrs-to-esm-prod-admin-vm"
++    protocols: ["TCP"]
++    source_addresses: ["10.242.112.12", "10.242.112.1", "10.242.112.2"]
++    destination_addresses: ["10.195.21.6"]
++    destination_ports: ["3389"]
++  - name: "r-allow-bch-onprem-clz-jump-srvrs-to-esm-prod-app-vm"
++    protocols: ["TCP"]
++    source_addresses: ["10.242.112.12", "10.242.112.1", "10.242.112.2", "10.242.112.13"]
++    destination_addresses: ["10.195.21.22"]
++    destination_ports: ["22", "1521", "2484", "2485"]
++  - name: "r-allow-bch-onprem-subnets-prod-app-vm"
++    protocols: ["TCP"]
++    source_ip_groups: ["ipgrp-onprem-subnets"]
++    destination_addresses: ["10.195.21.22"]
++    destination_ports: ["2484", "1521"]
++  - name: "r-allow-bch-onprem-subnets-prod-admin-vm"
++    protocols: ["TCP"]
++    source_ip_groups: ["ipgrp-onprem-subnets"]
++    destination_addresses: ["10.195.21.6"]
++    destination_ports: ["4543"]
++  - name: "r-allow-bch-onprem-subnets-prod-admin-vm2"
++    protocols: ["TCP"]
++    source_ip_groups: ["ipgrp-onprem-subnets"]
++    destination_addresses: ["10.195.21.39"]
++    destination_ports: ["443"]
+diff --git a/pending_imports_ip_groups.tf b/pending_imports_ip_groups.tf
+index ad5732c..7b4d818 100644
+--- a/pending_imports_ip_groups.tf
++++ b/pending_imports_ip_groups.tf
+@@ -1404,3 +1404,31 @@ import {
+   to = module.ip_group["ipgrp-web-safehub-dev-canadacentral-001"].module.ip_group.azapi_resource.this
+   id = "${local.sub}/resourceGroups/rg-ip-groups-connectivity-global/providers/Microsoft.Network/ipGroups/ipgrp-web-safehub-dev-canadacentral-001?api-version=2024-05-01"
+ }
++import {
++  to = module.ip_group["ipgrp-bch-esb-to-prod-aem"].module.ip_group.azapi_resource.this
++  id = "${local.sub}/resourcegroups/rg-ip-groups-connectivity-global/providers/Microsoft.Network/ipGroups/ipgrp-bch-esb-to-prod-aem?api-version=2024-05-01"
++}
++import {
++  to = module.ip_group["ipgrp-bch-esbprdora"].module.ip_group.azapi_resource.this
++  id = "${local.sub}/resourcegroups/rg-ip-groups-connectivity-global/providers/Microsoft.Network/ipGroups/ipgrp-bch-esbprdora?api-version=2024-05-01"
++}
++import {
++  to = module.ip_group["ipgrp-lb-mft-prod-gateway-canadacentral"].module.ip_group.azapi_resource.this
++  id = "${local.sub}/resourcegroups/rg-ip-groups-connectivity-global/providers/Microsoft.Network/ipGroups/ipgrp-lb-mft-prod-gateway-canadacentral?api-version=2024-05-01"
++}
++import {
++  to = module.ip_group["ipgrp-lb-mft-qas-node-canadacentral"].module.ip_group.azapi_resource.this
++  id = "${local.sub}/resourcegroups/rg-ip-groups-connectivity-global/providers/Microsoft.Network/ipGroups/ipgrp-lb-mft-qas-node-canadacentral?api-version=2024-05-01"
++}
++import {
++  to = module.ip_group["ipgrp-sites-pep-func-wrap-test"].module.ip_group.azapi_resource.this
++  id = "${local.sub}/resourcegroups/rg-ip-groups-connectivity-global/providers/Microsoft.Network/ipGroups/ipgrp-sites-pep-func-wrap-test?api-version=2024-05-01"
++}
++import {
++  to = module.ip_group["ipgrp-vnet-esm-prod-canadacentral-001"].module.ip_group.azapi_resource.this
++  id = "${local.sub}/resourcegroups/rg-ip-groups-connectivity-global/providers/Microsoft.Network/ipGroups/ipgrp-vnet-esm-prod-canadacentral-001?api-version=2024-05-01"
++}
++import {
++  to = module.ip_group["snet-app-esm-prod-canadacentral-001"].module.ip_group.azapi_resource.this
++  id = "${local.sub}/resourcegroups/rg-ip-groups-connectivity-global/providers/Microsoft.Network/ipGroups/snet-app-esm-prod-canadacentral-001?api-version=2024-05-01"
++}
